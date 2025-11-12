@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuseii's Apparel - Fashion Redefined</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #535050;
+        }
+        header {
+            background-color: #f5f5f5;
+            color: #252323;
+            padding: 10px 0;
+            text-align: center;
+            position: relative;
+        }
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: #c0c0c0;
+            padding: 10px;
+        }
+        nav a {
+            color: #1a0808;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+        nav a:hover {
+            color: #e74c3c;
+        }
+        .hero {
+            background-image: url('fashion-banner.jpg');
+            background-size: cover;
+            background-position: center;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000000;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 3em;
+            text-shadow: 2px 2px 5px rgba(180, 84, 84, 0.5);
+        }
+        .products {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            padding: 20px;
+        }
+        .product-card {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 30%;
+            margin: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .product-card img {
+            max-width: 100%;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        footer {
+            background-color: #534b4b;
+            color: #fff;
+            text-align: center;
+            padding: 10px 0;
+            margin-top: 20px;
+        }
+        .quantity-selector {
+            margin: 10px 0;
+        }
+        .quantity-selector input {
+            width: 40px;
+            text-align: center;
+        }
+        .buy-button {
+            background-color: #534b4b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+        .buy-button:hover {
+            background-color: #3a3636;
+        }
+        .buy-now {
+            background-color: #e74c3c;
+        }
+        .buy-now:hover {
+            background-color: #c0392b;
+        }
+        .add-to-cart {
+            background-color: #3498db;
+        }
+        .add-to-cart:hover {
+            background-color: #2980b9;
+        }
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        /* Checkout Modal Styles */
+        .checkout-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .checkout-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .checkout-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .close-checkout {
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .checkout-items {
+            margin-bottom: 15px;
+        }
+        .checkout-total {
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: right;
+            margin-top: 15px;
+        }
+        .checkout-form input, .checkout-form select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .checkout-submit {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1em;
+        }
+        .checkout-submit:hover {
+            background-color: #c0392b;
+        }
+        .cart-count {
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 class="brand-name">Kuseii Apparel</h1>
+        <p class="tagline">FASHION REDEFINED</p>
+    </header>
+
+    {% if logged_in %}
+    <nav>
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('shop') }}">Shop</a>
+        <a href="{{ url_for('about') }}">About Us</a>
+        <a href="{{ url_for('contact') }}">Contact</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+        <a href="{{ url_for('cart') }}">Cart</a>
+    </nav>
+    {% endif %}
+
+    <div class="hero">
+        <h1>Products</h1>
+    </div>
+
+    <div class="products">
+        <div class="product-card fade-in">
+            <img src="{{ url_for('static', filename='images/kap.jpg') }}" alt="Kuseii Cap">
+            <h3>Kuseii Cap</h3>
+            <p>₱500.00</p>
+            <div class="quantity-selector">
+                <label for="quantity1">Quantity:</label>
+                <input type="number" id="quantity1" min="1" value="1">
+            </div>
+            <div class="button-group">
+                <button class="buy-button buy-now" onclick="buyNow('Kuseii Cap', 500, 'quantity1')">Buy Now</button>
+                <button class="buy-button add-to-cart" onclick="addToCart('Kuseii Cap', 500, 'quantity1')">Add to Cart</button>
+            </div>
+        </div>
+        
+        <div class="product-card fade-in">
+            <img src="{{ url_for('static', filename='images/krown.jpg') }}" alt="Casual T-Shirt">
+            <h3>Casual T-Shirt</h3>
+            <p>₱899.00</p>
+            <div class="quantity-selector">
+                <label for="quantity2">Quantity:</label>
+                <input type="number" id="quantity2" min="1" value="1">
+            </div>
+            <div class="button-group">
+                <button class="buy-button buy-now" onclick="buyNow('Casual T-Shirt', 899, 'quantity2')">Buy Now</button>
+                <button class="buy-button add-to-cart" onclick="addToCart('Casual T-Shirt', 899, 'quantity2')">Add to Cart</button>
+            </div>
+        </div>
+        
+        <div class="product-card fade-in">
+            <img src="{{ url_for('static', filename='images/111.jpeg') }}" alt="Denim Jeans">
+            <h3>Denim Jeans</h3>
+            <p>₱1399.00</p>
+            <div class="quantity-selector">
+                <label for="quantity3">Quantity:</label>
+                <input type="number" id="quantity3" min="1" value="1">
+            </div>
+            <div class="button-group">
+                <button class="buy-button buy-now" onclick="buyNow('Denim Jeans', 1399, 'quantity3')">Buy Now</button>
+                <button class="buy-button add-to-cart" onclick="addToCart('Denim Jeans', 1399, 'quantity3')">Add to Cart</button>
+            </div>
+        </div>
+        
+        <div class="product-card fade-in">
+            <img src="{{ url_for('static', filename='images/hoodie.jpg') }}" alt="Premium Hoodie">
+            <h3>Premium Hoodie</h3>
+            <p>₱1899.00</p>
+            <div class="quantity-selector">
+                <label for="quantity4">Quantity:</label>
+                <input type="number" id="quantity4" min="1" value="1">
+            </div>
+            <div class="button-group">
+                <button class="buy-button buy-now" onclick="buyNow('Premium Hoodie', 1899, 'quantity4')">Buy Now</button>
+                <button class="buy-button add-to-cart" onclick="addToCart('Premium Hoodie', 1899, 'quantity4')">Add to Cart</button>
+            </div>
+        </div>
+        
+        <div class="product-card fade-in">
+            <img src="{{ url_for('static', filename='images/kshoes.jpg') }}" alt="Kuseii Basketball Shoes">
+            <h3>Kuseii Basketball Shoes</h3>
+            <p>₱1299.00</p>
+            <div class="quantity-selector">
+                <label for="quantity5">Quantity:</label>
+                <input type="number" id="quantity5" min="1" value="1">
+            </div>
+            <div class="button-group">
+                <button class="buy-button buy-now" onclick="buyNow('Kuseii Basketball Shoes', 1299, 'quantity5')">Buy Now</button>
+                <button class="buy-button add-to-cart" onclick="addToCart('Kuseii Basketball Shoes', 1299, 'quantity5')">Add to Cart</button>
+            </div>
+        </div>
+        
+        <div class="product-card fade-in">
+            <img src="{{ url_for('static', filename='images/pants.jpg') }}" alt="Premium Cotton Pants">
+            <h3>Premium Cotton Pants</h3>
+            <p>₱999.00</p>
+            <div class="quantity-selector">
+                <label for="quantity6">Quantity:</label>
+                <input type="number" id="quantity6" min="1" value="1">
+            </div>
+            <div class="button-group">
+                <button class="buy-button buy-now" onclick="buyNow('Premium Cotton Pants', 999, 'quantity6')">Buy Now</button>
+                <button class="buy-button add-to-cart" onclick="addToCart('Premium Cotton Pants', 999, 'quantity6')">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="checkout-modal">
+        <div class="checkout-content">
+            <div class="checkout-header">
+                <h2>Checkout</h2>
+                <span class="close-checkout" onclick="closeCheckout()">&times;</span>
+            </div>
+            <div id="checkoutItems" class="checkout-items">
+            </div>
+            <div id="checkoutTotal" class="checkout-total">
+            </div>
+            <form class="checkout-form">
+                <h3>Shipping Information</h3>
+                <input type="text" placeholder="Full Name" required>
+                <input type="email" placeholder="Email" required>
+                <input type="tel" placeholder="Phone Number" required>
+                <input type="text" placeholder="Address" required>
+                <input type="text" placeholder="City" required>
+                <input type="text" placeholder="Zip Code" required>
+                <select required>
+                    <option value="">Select Payment Method</option>
+                    <option value="cod">Cash on Delivery</option>
+                    <option value="gcash">GCash</option>
+                    <option value="card">Credit/Debit Card</option>
+                </select>
+                <button type="button" class="checkout-submit" onclick="submitOrder()">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+
+    <footer>
+        <p>&copy; 2025 Kuseii's Apparel. All rights reserved.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        let currentOrder = null;
+
+        // Cart count is now handled by main.js
+
+        function buyNow(productName, price, quantityId) {
+            const quantity = document.getElementById(quantityId).value;
+            currentOrder = {
+                productName: productName,
+                price: price,
+                quantity: quantity,
+                total: price * quantity
+            };
+            
+            document.getElementById('checkoutItems').innerHTML = `
+                <p>${quantity} × ${productName} - ₱${price.toLocaleString()} each</p>
+            `;
+            document.getElementById('checkoutTotal').innerHTML = `
+                Total: ₱${currentOrder.total.toLocaleString()}
+            `;
+            
+            document.getElementById('checkoutModal').style.display = 'flex';
+        }
+
+        // addToCart function is now handled by main.js
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        function submitOrder() {
+            if (currentOrder) {
+                let orderDetails = '';
+                
+                if (currentOrder.items) {
+                    // Cart checkout
+                    orderDetails = currentOrder.items.map(item => 
+                        `${item.quantity} × ${item.productName} - ₱${item.price.toLocaleString()} each\n`
+                    ).join('');
+                    orderDetails += `\nTotal: ₱${currentOrder.total.toLocaleString()}`;
+                } else {
+                    // Single item checkout
+                    orderDetails = `${currentOrder.quantity} × ${currentOrder.productName}\nTotal: ₱${currentOrder.total.toLocaleString()}`;
+                }
+                
+                alert(`Order placed successfully!\n\n${orderDetails}\n\nThank you for shopping with Kuseii's Apparel!`);
+                
+                // Clear cart if this was a cart checkout
+                if (currentOrder.items) {
+                    cartItems = [];
+                    updateCartCount();
+                }
+                
+                closeCheckout();
+            }
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('checkoutModal');
+            if (event.target == modal) {
+                closeCheckout();
+            }
+        }
+    </script>
+</body>
+</html>

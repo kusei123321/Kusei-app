@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Kuseii Apparel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background: #f7f7f7;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #222;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header, nav {
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            padding: 24px 0;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin: 6px 0 0;
+            letter-spacing: 3px;
+            color: #777;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            padding: 14px 0;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        nav a:hover {
+            color: #ff6347;
+        }
+
+        main {
+            flex: 1;
+            width: min(900px, 92vw);
+            margin: 40px auto;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash-message {
+            border-radius: 6px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .flash-success { background: #d4edda; color: #155724; }
+        .flash-error { background: #f8d7da; color: #721c24; }
+        .flash-info { background: #cce5ff; color: #004085; }
+        .flash-danger { background: #f8d7da; color: #721c24; }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            margin: 0 0 10px;
+            font-size: 2rem;
+        }
+
+        .create-post {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            padding: 24px;
+            margin-bottom: 30px;
+        }
+
+        .create-post textarea {
+            width: 100%;
+            min-height: 120px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 12px;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        .create-post button {
+            background: linear-gradient(90deg, #333, #6c63ff);
+            color: #fff;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .create-post button:hover {
+            transform: translateY(-1px);
+        }
+
+        .posts {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .post-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            padding: 20px;
+        }
+
+        .post-card header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 0;
+            box-shadow: none;
+            background: transparent;
+        }
+
+        .post-author {
+            font-weight: 700;
+        }
+
+        .post-date {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .post-content {
+            margin: 16px 0;
+            line-height: 1.6;
+        }
+
+        .post-actions {
+            text-align: right;
+        }
+
+        .post-actions a {
+            color: #ff6347;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer {
+            background: #333;
+            color: #fff;
+            text-align: center;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Kuseii Apparel</h1>
+        <p>FASHION REDEFINED</p>
+    </header>
+
+    <nav>
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('shop') }}">Shop</a>
+        <a href="{{ url_for('about') }}">About Us</a>
+        <a href="{{ url_for('contact') }}">Contact</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+
+    <main>
+        <section class="welcome">
+            <h2>Welcome back, {{ name }}!</h2>
+            <p>Share your latest updates with the community.</p>
+        </section>
+
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <section class="create-post">
+            <form method="POST" action="{{ url_for('create_post') }}">
+                <label for="content">Create a post</label>
+                <textarea id="content" name="content" placeholder="What's on your mind?" required></textarea>
+                <button type="submit">Publish</button>
+            </form>
+        </section>
+
+        <section class="posts">
+            {% if posts %}
+                {% for post in posts %}
+                    <article class="post-card">
+                        <header>
+                            <span class="post-author">{{ post.author.name }}</span>
+                            <span class="post-date">{{ post.created_at.strftime('%b %d, %Y %I:%M %p') if post.created_at else '' }}</span>
+                        </header>
+                        <p class="post-content">{{ post.content }}</p>
+                        {% if post.user_id == session['user_id'] %}
+                        <div class="post-actions">
+                            <a href="{{ url_for('delete_post', post_id=post.id) }}">Delete</a>
+                        </div>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            {% else %}
+                <p>No posts yet. Be the first to share something!</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Kuseii® Apparel. All rights reserved.</p>
+    </footer>
+</body>
+</html>
+
